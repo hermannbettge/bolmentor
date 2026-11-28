@@ -7,6 +7,7 @@ import Login from './pages/Login.jsx'
 import Registrieren from './pages/Registrieren.jsx'
 import Dashboard from './pages/Dashboard.jsx'
 import Tagesenergie from './pages/Tagesenergie.jsx'
+import Wochenenergie from './pages/Wochenenergie.jsx'
 import Monatsanalyse from './pages/Monatsanalyse.jsx'
 import MeineAnalysen from './pages/MeineAnalysen.jsx'
 import Profil from './pages/Profil.jsx'
@@ -85,6 +86,7 @@ function AppRoutes() {
 
         <Route path="/dashboard" element={<ProtectedRoute requireMembership><Dashboard /></ProtectedRoute>} />
         <Route path="/tagesenergie" element={<ProtectedRoute requireMembership><Tagesenergie /></ProtectedRoute>} />
+        <Route path="/wochenenergie" element={<ProtectedRoute requireMembership><Wochenenergie /></ProtectedRoute>} />
         <Route path="/kalender" element={<ProtectedRoute requireMembership><Kalender /></ProtectedRoute>} />
         <Route path="/monatsanalyse" element={<ProtectedRoute requireMembership><Monatsanalyse /></ProtectedRoute>} />
         <Route path="/analysen" element={<ProtectedRoute requireMembership><MeineAnalysen /></ProtectedRoute>} />

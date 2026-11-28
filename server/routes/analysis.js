@@ -660,6 +660,109 @@ router.post('/daily', requireAuth, async (req, res) => {
   })
 })
 
+router.get('/weekly', requireAuth, async (req, res) => {
+  try {
+    const weekKey = req.query.week || getNextWeekKey()
+    const { data } = await supabase
+      .from('analyses')
+      .select('content, created_at')
+      .eq('user_id', req.user.id)
+      .eq('type', `weekly_${weekKey}`)
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .single()
+    res.json({ content: data?.content || null })
+  } catch {
+    res.json({ content: null })
+  }
+})
+
+router.post('/weekly', requireAuth, async (req, res) => {
+  let profile, prompt, weekKey
+  try {
+    profile = await getProfile(req.user.id)
+    if (!profile.is_admin) return res.status(403).json({ error: 'Nur für Admins.' })
+    weekKey = getNextWeekKey()
+    const days = getNextWeekDays()
+    const kinData = calculateKinFromDate(profile.birth_date)
+    prompt = buildWeeklyPrompt(profile, kinData, days)
+  } catch (err) {
+    return res.status(400).json({ error: err.message })
+  }
+  await streamClaude(res, prompt, 10000, async (content) => {
+    await saveAnalysis(req.user.id, `weekly_${weekKey}`, content, weekKey)
+  })
+})
+
+function getNextWeekKey() {
+  const today = new Date()
+  const nextMonday = new Date(today)
+  const day = today.getDay()
+  const daysUntilMonday = day === 0 ? 1 : 8 - day
+  nextMonday.setDate(today.getDate() + daysUntilMonday)
+  return nextMonday.toISOString().slice(0, 10)
+}
+
+function getNextWeekDays() {
+  const today = new Date()
+  const day = today.getDay()
+  const daysUntilMonday = day === 0 ? 1 : 8 - day
+  const monday = new Date(today)
+  monday.setDate(today.getDate() + daysUntilMonday)
+  const days = []
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(monday)
+    d.setDate(monday.getDate() + i)
+    const iso = d.toISOString().slice(0, 10)
+    const kin = calculateKinFromDate(iso)
+    const monthName = GERMAN_MONTHS[d.getMonth()]
+    const WEEKDAY_NAMES = ['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag']
+    days.push({
+      iso,
+      label: `${WEEKDAY_NAMES[d.getDay()]}, ${d.getDate()}. ${monthName}`,
+      kin,
+    })
+  }
+  return days
+}
+
+function buildWeeklyPrompt(profile, kinData, days) {
+  const daysText = days.map(d =>
+    `${d.label}: Kin ${d.kin.kin} – ${d.kin.tone} ${d.kin.seal}`
+  ).join('\n')
+
+  return `Du bist ein Maya Kalender Experte mit tiefem Verständnis des Tzolkin-Systems. Erstelle eine narrative Wochenenergie-Analyse für die kommende Woche auf Deutsch.
+
+NUTZERPROFIL:
+Name: ${profile.name}
+Geburts-Kin: Kin ${kinData.kin} – ${kinData.tone} ${kinData.seal}
+Lebensthema: ${kinData.lifeTheme}
+
+ENERGIE DER KOMMENDEN WOCHE:
+${daysText}
+
+Erstelle eine tiefe, narrative Wochenanalyse mit exakt diesen 3 Abschnitten in dieser Reihenfolge:
+
+## ENERGIE DER WOCHE
+Beschreibe den Gesamtbogen der Woche. Welche Themen ziehen sich durch alle 7 Tage? Was ist der kollektive Rhythmus? Stelle eine einleitende Frage mit ❓. Schreibe in fließendem Erzähltext, nicht als Aufzählung. 150–200 Wörter.
+
+## DIE 7 TAGE IM ÜBERBLICK
+Gehe jeden Tag einzeln durch. Für jeden Tag: ein prägnanter Absatz mit dem Datum, Kin und der wichtigsten Energie dieses Tages. Was ist die Qualität dieses Tages? Wofür ist er besonders geeignet? Eine Frage pro Tag mit ❓.
+
+## DEINE PERSÖNLICHE WOCHENRESONANZ
+Wie interagiert diese Woche mit ${profile.name}s Geburts-Kin ${kinData.kin} (${kinData.tone} ${kinData.seal})? Welche Tage sind besonders kraftvoll für ${profile.name}? Was gilt es zu beachten? 2–3 Absätze.
+
+STIL-REGELN:
+- Fließender Erzähltext. Keine Bullet-Points.
+- Keine Gedankenstriche. Kein Doppelpunkt mitten im Fließtext.
+- ABSOLUT VERBOTEN: "trägt", "tragen", "trägst", "getragen".
+- VERBOTEN: "sondern", "Es ist wichtig", "Du solltest".
+- Fragen immer mit ❓ markieren.
+- Warmer, direkter Ton. ${profile.name} direkt ansprechen.
+
+Gesamtlänge: 500–600 Wörter.`
+}
+
 router.post('/monthly', requireAuth, async (req, res) => {
   let profile, prompt, todayStr, monthYear
   try {
