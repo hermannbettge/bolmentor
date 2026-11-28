@@ -225,6 +225,8 @@ ABSOLUT VERBOTENE STILMITTEL (streng einhalten):
 - KEINE Gedankenstriche oder Bindestriche als Satzzeichen (– oder —). Nur normale Satzzeichen.
 - KEINE Doppelpunkte am Ende eines Satzes oder Absatzes
 - Kein Satzanfang mit "Und"
+- ABSOLUT VERBOTEN: die Wörter "trägt", "tragen", "trägst", "getragen" in jeder Flexionsform. Diese Wörter kommen in keinem einzigen Satz vor.
+- VERBOTEN: "sondern", "Es ist wichtig", "Du solltest", "Es ist an der Zeit"
 - Schreibe fehlerfreies, korrektes Deutsch mit korrekter Groß- und Kleinschreibung
 - Alle Substantive MÜSSEN großgeschrieben sein (z.B. Partnerschaftsanalyse, Energie, Analyse, Krieger, Ton)
 - Eigennamen, Titel und Analysebezeichnungen immer mit Großbuchstaben beginnen
@@ -234,7 +236,7 @@ ABSOLUT VERBOTENE STILMITTEL (streng einhalten):
 - Kein Satz darf nahtlos in den nächsten übergehen ohne Satzzeichen dazwischen
 STIL:
 - Sprich die Person immer direkt mit Vornamen an
-- Jeder Abschnitt 2–3 prägnante Absätze
+- Fließender Erzähltext in Absätzen. Keine Bullet-Points in der Analyse.
 - Konkret, tiefgründig, persönlich - kein generisches Horoskop-Deutsch
 - Nutze Dreamspell als symbolischen Reflexionsrahmen, nicht als wissenschaftlich validierte Tiefenpsychologie oder Wahrsagerei
 `
