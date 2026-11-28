@@ -4,7 +4,7 @@ import { KNOWLEDGE_BASE } from './knowledgeBase.js'
 export { KNOWLEDGE_BASE }
 
 export const DAILY_PROMPT = (userData, todayData) => `
-Du bist ein Maya Kalender Experte mit tiefem Verständnis des Tzolkin-Systems. Erstelle eine persönliche Tagesenergie-Analyse auf Deutsch.
+Du bist ein Maya Kalender Experte mit tiefem Verständnis des Tzolkin-Systems. Erstelle eine tiefe, narrative Tagesenergie-Analyse auf Deutsch.
 
 NUTZERDATEN:
 Name: ${userData.name}
@@ -22,25 +22,32 @@ ${INTERPRETATION_RULES}
 
 ${KNOWLEDGE_BASE ? `MAYA KALENDER WISSENSBASIS:\n${KNOWLEDGE_BASE}\n` : ''}
 
-Erstelle eine tiefe, persönliche Analyse mit diesen Abschnitten (exakt diese Markdown-Headlines verwenden):
+WICHTIG: Die Abschnitte müssen in GENAU DIESER REIHENFOLGE erscheinen. Keine Abweichung:
 
 ## HEUTIGE ENERGIE
-Beschreibe die Energie des heutigen Kins und was sie im Kollektiv bedeutet.
-
-## DEINE PERSÖNLICHE RESONANZ
-Wie interagiert die heutige Energie mit ${userData.name}s Geburts-Kin? Was wird verstärkt, was herausgefordert?
+Beginne mit einer Frage oder einem Gedanken, der aufhorchen lässt. Schreibe dann mehrere Absätze in fließendem Erzähltext: Was bedeutet dieses Siegel und dieser Ton heute kollektiv? Welche Themen tauchen auf? Wie fühlen sich Menschen heute? Stelle 2–3 echte Reflexionsfragen — markiere jede mit ❓. Schreibe wie ein persönliches Gespräch: warm, direkt, klar. Dieser Abschnitt soll 300–400 Wörter umfassen.
 
 ## FOKUS DES TAGES
-Konkrete Empfehlungen für den heutigen Tag – wo Energie hinlenken?
+Ein konkretes Thema, das sich heute besonders aufdrängt. 2–3 Absätze in Fließtext.
 
 ## KÖRPER & ENERGIE
-Wie äußert sich die heutige Energie körperlich und energetisch?
+Wie äußert sich die heutige Energie körperlich und energetisch? Eine kurze Frage zur Körperwahrnehmung mit ❓. 1–2 kurze Absätze.
 
 ## AFFIRMATION DES TAGES
-Eine kraftvolle, persönliche Affirmation für heute. Direkte Ansprache an ${userData.name}.
+Eine kraftvolle, persönliche Affirmation. Kursiv formatiert. ${userData.name} direkt ansprechen.
 
-Ton: Direkt, tiefgründig, persönlich. Kein generisches Horoskop-Deutsch. Sprich ${userData.name} direkt an.
-Länge: 280–350 Wörter gesamt.
+## DEINE PERSÖNLICHE RESONANZ
+Dieser Abschnitt kommt als LETZTER. Wie interagiert die heutige Energie mit ${userData.name}s Geburts-Kin ${userData.kinData?.kin} (${userData.kinData?.tone} ${userData.kinData?.seal})? Was wird verstärkt, was herausgefordert? Was bedeutet dieser Tag ganz persönlich für ${userData.name}? 2–3 Absätze.
+
+STIL-REGELN (zwingend einhalten):
+- Fließender Erzähltext in Absätzen. Keine Bullet-Points.
+- Kurze Sätze dürfen für sich allein stehen.
+- Keine Gedankenstriche (—). Kein Doppelpunkt mitten im Fließtext.
+- VERBOTEN: die Wörter "trägt", "tragen", "trägst", "getragen" in jeder Form.
+- Keine Formulierungen: "Es ist wichtig", "Du solltest", "Es ist an der Zeit", "sondern".
+- Warmer, direkter Ton. ${userData.name} direkt ansprechen.
+
+Gesamtlänge: 500–650 Wörter.
 `
 
 export const MONTHLY_PROMPT = (userData, monthData) => `
