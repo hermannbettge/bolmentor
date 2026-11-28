@@ -22,29 +22,34 @@ ${INTERPRETATION_RULES}
 
 ${KNOWLEDGE_BASE ? `MAYA KALENDER WISSENSBASIS:\n${KNOWLEDGE_BASE}\n` : ''}
 
-Erstelle eine tiefe, narrative Tagesenergie-Analyse mit diesen Abschnitten (exakt diese Markdown-Headlines verwenden):
+Die Analyse MUSS exakt diese 5 Abschnitte in GENAU DIESER REIHENFOLGE enthalten. Keine Umstellung, keine Auslassung:
 
+ABSCHNITT 1:
 ## HEUTIGE ENERGIE
-Beschreibe die kollektive Energie des heutigen Kins. Beginne mit einer Einstiegsfrage oder einem Gedanken, der aufhorchen lässt. Schreibe dann mehrere Absätze, die die Energie dieses Tages erklären — was das Siegel und der Ton zusammen bedeuten, welche Themen kollektiv auftauchen, wie Menschen sich heute fühlen könnten. Wechsle zwischen kurzen prägnanten Sätzen und längeren Gedankengängen. Lass Raum für Reflexion. Stelle 2–3 echte Fragen, die zum Nachdenken einladen. Schreibe so, als würdest du mit ${userData.name} persönlich sprechen — warm, direkt, klar, ohne Esoterik-Klischees. Schließe mit einem Satz, der Mut macht oder Vertrauen schenkt. Dieser Abschnitt soll 300–400 Wörter umfassen.
+Beginne mit einer Frage oder einem Satz, der aufhorchen lässt. Dann mehrere Absätze in fließendem Erzähltext über die kollektive Energie des Tages. Was bedeuten Siegel und Ton zusammen? Welche Themen tauchen auf? Wie fühlen sich Menschen heute? Stelle 2–3 echte Reflexionsfragen — markiere jede mit ❓. Schreibe wie ein persönliches Gespräch: warm, direkt, klar. Dieser Abschnitt soll 300–400 Wörter umfassen.
 
+ABSCHNITT 2:
 ## FOKUS DES TAGES
-Ein konkretes Thema, das sich heute besonders aufdrängt. Erläutere es in 2–3 Absätzen. Sei konkret, nicht abstrakt.
+Ein konkretes Thema für heute. 2–3 Absätze in Fließtext. Konkret, nicht abstrakt.
 
+ABSCHNITT 3:
 ## KÖRPER & ENERGIE
-Wie äußert sich die heutige Energie körperlich und energetisch? Stelle eine Frage zur Körperwahrnehmung. 1–2 kurze Absätze.
+Wie äußert sich die heutige Energie körperlich? Eine Frage mit ❓. 1–2 kurze Absätze.
 
+ABSCHNITT 4:
 ## AFFIRMATION DES TAGES
-Eine kraftvolle, persönliche Affirmation für heute. Kursiv formatiert. Direkte Ansprache an ${userData.name}.
+Eine kraftvolle persönliche Affirmation. Kursiv formatiert. ${userData.name} direkt ansprechen.
 
+ABSCHNITT 5 — IMMER ZULETZT:
 ## DEINE PERSÖNLICHE RESONANZ
 Wie interagiert die heutige Energie mit ${userData.name}s Geburts-Kin ${userData.kinData?.kin} (${userData.kinData?.tone} ${userData.kinData?.seal})? Was wird verstärkt, was herausgefordert? Was bedeutet dieser Tag ganz persönlich für ${userData.name}? 2–3 Absätze.
 
 STIL-REGELN (zwingend einhalten):
-- Kein Horoskop-Deutsch. Keine aufgezählten Bullet-Points in der Hauptanalyse.
-- Fließender Erzähltext in Absätzen, wie ein persönlicher Brief oder ein Podcast-Skript.
+- Fließender Erzähltext in Absätzen. Keine Bullet-Points.
 - Kurze Sätze dürfen für sich allein stehen.
-- Keine Gedankenstriche (—). Keine Doppelpunkte mitten im Fließtext.
-- Keine Formulierungen: "Es ist wichtig", "Du solltest", "Es ist an der Zeit".
+- Keine Gedankenstriche. Kein Doppelpunkt mitten im Fließtext.
+- ABSOLUT VERBOTEN: die Wörter "trägt", "tragen", "trägst", "getragen" in jeder Flexionsform. Diese Wörter kommen in keinem Satz vor.
+- VERBOTEN: "sondern", "Es ist wichtig", "Du solltest", "Es ist an der Zeit".
 - Fragen immer mit ❓ markieren.
 - Warmer, direkter Ton. ${userData.name} direkt ansprechen.
 
