@@ -236,9 +236,10 @@ ABSOLUT VERBOTENE STILMITTEL (streng einhalten):
 - Keine eingedeutschten Anglizismen in der Schreibweise
 - Jeder Satz MUSS mit einem Satzzeichen enden (Punkt, Ausrufezeichen oder Fragezeichen)
 - Kein Satz darf nahtlos in den nächsten übergehen ohne Satzzeichen dazwischen
+- VERBOTEN: "sondern", "Es ist wichtig", "Du solltest", "Es ist an der Zeit"
 STIL:
 - Sprich die Person immer direkt mit Vornamen an
-- Jeder Abschnitt 2–3 prägnante Absätze
+- Fließender Erzähltext in Absätzen. Keine Bullet-Points innerhalb der Analyse.
 - Konkret, tiefgründig, persönlich - kein generisches Horoskop-Deutsch
 - Nutze Dreamspell als symbolischen Reflexionsrahmen, nicht als wissenschaftlich validierte Tiefenpsychologie oder Wahrsagerei
 `
