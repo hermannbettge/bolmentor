@@ -135,7 +135,7 @@ async function streamClaude(res, prompt, maxTokens, onComplete) {
 // Post-process: mechanisch verbotene Wörter ersetzen
 // Build prompts inline (server-side, no import from src/)
 function buildDailyPrompt(profile, kinData, todayKin, todayStr) {
-  return `Du bist ein Maya Kalender Experte mit tiefem Verständnis des Tzolkin-Systems. Erstelle eine persönliche Tagesenergie-Analyse auf Deutsch.
+  return `Du bist ein Maya Kalender Experte mit tiefem Verständnis des Tzolkin-Systems. Erstelle eine tiefe, narrative Tagesenergie-Analyse auf Deutsch.
 
 NUTZERDATEN:
 Name: ${profile.name}
@@ -149,16 +149,38 @@ Datum: ${todayStr}
 Heutiges Kin: Kin ${todayKin.kin} – ${todayKin.tone} ${todayKin.seal}
 Ton-Energie: ${todayKin.tonePower}
 
-Erstelle eine tiefe, persönliche Analyse mit diesen Abschnitten:
+Die Analyse MUSS exakt diese 5 Abschnitte in GENAU DIESER REIHENFOLGE enthalten. Keine Umstellung, keine Auslassung:
 
+ABSCHNITT 1:
 ## HEUTIGE ENERGIE
-## DEINE PERSÖNLICHE RESONANZ
-## FOKUS DES TAGES
-## KÖRPER & ENERGIE
-## AFFIRMATION DES TAGES
+Beginne mit einer Frage oder einem Satz, der aufhorchen lässt. Dann mehrere Absätze in fließendem Erzähltext über die kollektive Energie des Tages. Was bedeuten Siegel und Ton zusammen? Welche Themen tauchen auf? Wie fühlen sich Menschen heute? Stelle 2–3 echte Reflexionsfragen — markiere jede mit ❓. Schreibe wie ein persönliches Gespräch: warm, direkt, klar. Dieser Abschnitt soll 300–400 Wörter umfassen.
 
-Ton: Direkt, tiefgründig, persönlich. Kein generisches Horoskop-Deutsch. Sprich ${profile.name} direkt an.
-Länge: 280–350 Wörter gesamt.`
+ABSCHNITT 2:
+## FOKUS DES TAGES
+Ein konkretes Thema für heute. 2–3 Absätze in Fließtext. Konkret, nicht abstrakt.
+
+ABSCHNITT 3:
+## KÖRPER & ENERGIE
+Wie äußert sich die heutige Energie körperlich? Eine Frage mit ❓. 1–2 kurze Absätze.
+
+ABSCHNITT 4:
+## AFFIRMATION DES TAGES
+Eine kraftvolle persönliche Affirmation. Kursiv formatiert. ${profile.name} direkt ansprechen.
+
+ABSCHNITT 5 — IMMER ZULETZT:
+## DEINE PERSÖNLICHE RESONANZ
+Wie interagiert die heutige Energie mit ${profile.name}s Geburts-Kin ${kinData.kin} (${kinData.tone} ${kinData.seal})? Was wird verstärkt, was herausgefordert? Was bedeutet dieser Tag ganz persönlich für ${profile.name}? 2–3 Absätze.
+
+STIL-REGELN (zwingend einhalten):
+- Fließender Erzähltext in Absätzen. Keine Bullet-Points.
+- Kurze Sätze dürfen für sich allein stehen.
+- Keine Gedankenstriche. Kein Doppelpunkt mitten im Fließtext.
+- ABSOLUT VERBOTEN: die Wörter "trägt", "tragen", "trägst", "getragen" in jeder Flexionsform.
+- VERBOTEN: "sondern", "Es ist wichtig", "Du solltest", "Es ist an der Zeit".
+- Fragen immer mit ❓ markieren.
+- Warmer, direkter Ton. ${profile.name} direkt ansprechen.
+
+Gesamtlänge: 500–650 Wörter.`
 }
 
 function buildMonthlyPrompt(profile, kinData, monthName, year) {
