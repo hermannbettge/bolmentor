@@ -93,6 +93,7 @@ export default function Sidebar() {
 
       <nav style={{ flex: 1, paddingTop: '10px' }}>
         <NavItem to="/tagesenergie" label="Tagesenergie" />
+        {profile?.is_admin && <NavItem to="/wochenenergie" label="Wochenenergie" />}
         <NavItem to="/kalender" label="Energiekalender" />
         <NavItem to="/monatsanalyse" label="Monatsanalyse" />
 
