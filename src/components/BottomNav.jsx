@@ -5,9 +5,9 @@ export default function BottomNav() {
   const { profile } = useAuth()
 
   const navItems = [
-    { to: '/dashboard', icon: '🌅', label: 'Dashboard' },
-    { to: '/kalender', icon: '◈', label: 'Kalender' },
-    ...(profile?.is_admin ? [{ to: '/maya-ki', icon: '☽', label: 'Maya KI' }] : []),
+    { to: '/tagesenergie', icon: '🌅', label: 'Heute' },
+    ...(profile?.is_admin ? [{ to: '/wochenenergie', icon: '◉', label: 'Woche' }] : [{ to: '/kalender', icon: '◈', label: 'Kalender' }]),
+    { to: '/maya-ki', icon: '☽', label: 'Maya KI' },
     { to: '/analysen', icon: '◎', label: 'Analysen' },
     { to: '/profil', icon: '👤', label: 'Profil' },
   ]
