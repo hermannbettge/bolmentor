@@ -87,10 +87,35 @@ export default function Dashboard() {
               Tagesenergie
             </h3>
             <p style={{ color: 'var(--color-text-muted)', fontSize: '0.85rem', margin: 0, lineHeight: 1.6 }}>
-              Was trägt dieser Tag? Deine persönliche Energie für heute.
+              Was bringt dieser Tag? Deine persönliche Energie für heute.
             </p>
           </div>
         </Link>
+
+        {/* Wochenenergie Card — nur für Admins */}
+        {profile?.is_admin && (
+          <Link to="/wochenenergie" style={{ textDecoration: 'none' }}>
+            <div style={{
+              backgroundColor: 'var(--color-bg-card)',
+              border: '1px solid rgba(139,110,62,0.2)',
+              borderRadius: '4px',
+              padding: '28px 24px',
+              transition: 'border-color 0.15s',
+              cursor: 'pointer',
+            }}
+            onMouseEnter={e => e.currentTarget.style.borderColor = 'rgba(184,151,90,0.5)'}
+            onMouseLeave={e => e.currentTarget.style.borderColor = 'rgba(139,110,62,0.2)'}
+            >
+              <div style={{ fontSize: '2rem', marginBottom: '16px' }}>◉</div>
+              <h3 style={{ color: 'var(--color-gold)', fontWeight: 400, fontSize: '1.1rem', marginBottom: '8px' }}>
+                Wochenenergie
+              </h3>
+              <p style={{ color: 'var(--color-text-muted)', fontSize: '0.85rem', margin: 0, lineHeight: 1.6 }}>
+                Die Energie der kommenden Woche im Überblick.
+              </p>
+            </div>
+          </Link>
+        )}
 
         {/* Monatsanalyse Card */}
         <Link to="/monatsanalyse" style={{ textDecoration: 'none' }}>
