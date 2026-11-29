@@ -560,6 +560,16 @@ export default function Admin() {
     }
   }
 
+  async function confirmEmail(userId) {
+    try {
+      await apiCall(`/users/${userId}/confirm-email`, 'POST')
+      setMsg('E-Mail bestätigt. Nutzer kann sich jetzt anmelden.')
+      await loadAll()
+    } catch (e) {
+      setError(e.message)
+    }
+  }
+
   function changeEmail(userId) {
     showInput('Neue E-Mail-Adresse:', async (newEmail) => {
       closeModal()
@@ -898,7 +908,7 @@ export default function Admin() {
                 <div style={{ marginBottom: '24px' }}>
                   <div style={{ fontSize: '1.1rem', fontWeight: 400, color: 'var(--text-1)', marginBottom: '4px' }}>{selectedUser.name || '—'}</div>
                   <div style={{ fontSize: '0.8rem', color: 'var(--text-2)', marginBottom: '8px' }}>{selectedUser.birth_date || 'Kein Geburtsdatum'}</div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                     <span style={{ fontSize: '0.82rem', color: 'var(--text-1)', fontFamily: 'monospace' }}>
                       {selectedUser.email || '—'}
                     </span>
@@ -907,6 +917,12 @@ export default function Admin() {
                       style={{ background: 'none', border: '1px solid rgba(var(--accent-rgb,184,151,90),0.3)', color: 'var(--accent)', cursor: 'pointer', fontSize: '0.73rem', padding: '2px 8px', borderRadius: '2px' }}
                     >
                       ändern
+                    </button>
+                    <button
+                      onClick={() => confirmEmail(selectedUser.id)}
+                      style={{ background: 'none', border: '1px solid rgba(34,197,94,0.4)', color: '#22c55e', cursor: 'pointer', fontSize: '0.73rem', padding: '2px 8px', borderRadius: '2px' }}
+                    >
+                      ✓ bestätigen
                     </button>
                   </div>
                 </div>

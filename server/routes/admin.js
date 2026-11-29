@@ -210,6 +210,15 @@ router.post('/users', requireAdmin, async (req, res) => {
 })
 
 // Zugangs-Mail erneut senden (für bestehende Nutzer — ändert kein Passwort, keine Rolle, kein Abo)
+// E-Mail-Bestätigung erzwingen (falls Invite-Link nicht angeklickt wurde)
+router.post('/users/:id/confirm-email', requireAdmin, async (req, res) => {
+  const { data, error } = await supabase.auth.admin.updateUserById(req.params.id, {
+    email_confirm: true,
+  })
+  if (error) return res.status(500).json({ error: error.message })
+  res.json({ success: true })
+})
+
 router.post('/users/:id/reset-password', requireAdmin, async (req, res) => {
   const { data: authUser, error: getUserError } = await supabase.auth.admin.getUserById(req.params.id)
   if (getUserError || !authUser?.user) return res.status(404).json({ error: 'Auth-Nutzer nicht gefunden' })
