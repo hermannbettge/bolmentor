@@ -150,12 +150,20 @@ router.patch('/users/:id/email', requireAdmin, async (req, res) => {
   res.json({ success: true })
 })
 
-function getAppUrl() {
-  const url = process.env.APP_URL
-  if (!url || url.trim() === '' || url.includes('localhost')) {
-    console.warn('[Admin] APP_URL nicht gesetzt oder zeigt auf localhost:', url)
+function getAppUrl(req) {
+  // Prefer explicit env var, fall back to request origin so it works on any host automatically
+  const envUrl = process.env.APP_URL
+  if (envUrl && envUrl.trim() !== '' && !envUrl.includes('localhost')) {
+    return envUrl.trim().replace(/\/$/, '')
   }
-  return url && url.trim() !== '' ? url.trim().replace(/\/$/, '') : 'http://localhost:5173'
+  if (req) {
+    const proto = req.headers['x-forwarded-proto'] || req.protocol || 'https'
+    const host = req.headers['x-forwarded-host'] || req.headers.host || ''
+    if (host && !host.includes('localhost') && !host.includes('127.0.0.1')) {
+      return `${proto}://${host}`
+    }
+  }
+  return envUrl?.trim().replace(/\/$/, '') || 'http://localhost:5173'
 }
 
 // Nutzer anlegen — verwendet Supabase Invite-Flow (atomar: Account + Mail in einem Schritt)
@@ -163,7 +171,7 @@ router.post('/users', requireAdmin, async (req, res) => {
   const { email, name, birth_date } = req.body
   if (!email) return res.status(400).json({ error: 'E-Mail fehlt' })
 
-  const redirectTo = `${getAppUrl()}/passwort-setzen`
+  const redirectTo = `${getAppUrl(req)}/passwort-setzen`
 
   // inviteUserByEmail: legt Auth-User an UND sendet die Einladungsmail atomar
   const { data: inviteData, error: inviteError } = await supabase.auth.admin.inviteUserByEmail(email, {
@@ -208,7 +216,7 @@ router.post('/users/:id/reset-password', requireAdmin, async (req, res) => {
   const email = authUser.user.email
   if (!email) return res.status(404).json({ error: 'Keine E-Mail-Adresse vorhanden' })
 
-  const redirectTo = `${getAppUrl()}/passwort-setzen`
+  const redirectTo = `${getAppUrl(req)}/passwort-setzen`
   const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo })
   if (error) {
     if (error.message?.toLowerCase().includes('rate limit')) {
