@@ -575,7 +575,7 @@ export default function Admin() {
 
   function setDefaultPassword(userId) {
     showConfirm(
-      'Passwort auf Standardwert setzen? Der User muss sich danach ein neues Passwort anlegen.',
+      'Passwort auf "#Sonne2026!#" setzen? Der User wird beim nächsten Login aufgefordert, ein neues Passwort anzulegen.',
       async () => {
         closeModal()
         try {
@@ -1035,7 +1035,7 @@ export default function Admin() {
                       onClick={() => setDefaultPassword(selectedUser.id)}
                       style={{ padding: '10px', backgroundColor: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.3)', color: '#f59e0b', cursor: 'pointer', borderRadius: '2px', fontSize: '0.82rem', textAlign: 'left' }}
                     >
-                      Passwort auf Standardwert setzen
+                      Passwort auf Standardwert setzen: #Sonne2026!#
                     </button>
                     <button
                       onClick={() => softDeleteUser(selectedUser)}
