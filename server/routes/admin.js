@@ -42,7 +42,16 @@ router.get('/users', requireAdmin, async (req, res) => {
   }
 
   if (error) return res.status(500).json({ error: error.message })
-  res.json(data)
+
+  // E-Mails aus auth.users einmergen
+  try {
+    const { data: authList } = await supabase.auth.admin.listUsers({ perPage: 1000 })
+    const emailMap = {}
+    for (const u of (authList?.users || [])) emailMap[u.id] = u.email
+    return res.json(data.map(p => ({ ...p, email: emailMap[p.id] || null })))
+  } catch {
+    return res.json(data)
+  }
 })
 
 // Papierkorb: soft-deleted User auflisten

@@ -851,6 +851,7 @@ export default function Admin() {
                 <thead>
                   <tr style={{ borderBottom: '1px solid var(--border)' }}>
                     <th style={{ padding: '10px 16px', textAlign: 'left', fontWeight: 500, color: 'var(--text-2)', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.1em' }}>Name</th>
+                    {!isMobile && <th style={{ padding: '10px 16px', textAlign: 'left', fontWeight: 500, color: 'var(--text-2)', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.1em' }}>E-Mail</th>}
                     {!isMobile && <th style={{ padding: '10px 16px', textAlign: 'left', fontWeight: 500, color: 'var(--text-2)', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.1em' }}>Abo-Status</th>}
                     {!isMobile && <th style={{ padding: '10px 16px', textAlign: 'left', fontWeight: 500, color: 'var(--text-2)', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.1em' }}>Analysen</th>}
                     {!isMobile && <th style={{ padding: '10px 16px', textAlign: 'left', fontWeight: 500, color: 'var(--text-2)', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.1em' }}>Registriert</th>}
@@ -864,6 +865,7 @@ export default function Admin() {
                         {u.name || '—'}
                         {u.is_admin && <span style={{ marginLeft: '6px', fontSize: '0.68rem', color: 'var(--accent)' }}>ADMIN</span>}
                       </td>
+                      {!isMobile && <td style={{ padding: '12px 16px', color: 'var(--text-2)', fontSize: '0.82rem', fontFamily: 'monospace' }}>{u.email || '—'}</td>}
                       {!isMobile && <td style={{ padding: '12px 16px' }}><SubscriptionBadge user={u} /></td>}
                       {!isMobile && <td style={{ padding: '12px 16px', color: 'var(--text-2)' }}>{(u.purchased_analyses?.filter(k => k !== 'compatibility') || []).length}</td>}
                       {!isMobile && <td style={{ padding: '12px 16px', color: 'var(--text-2)', fontSize: '0.8rem' }}>{new Date(u.created_at).toLocaleDateString('de-DE')}</td>}
@@ -894,8 +896,19 @@ export default function Admin() {
             {selectedUser && (
               <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '4px', border: '1px solid var(--border)', padding: '24px' }}>
                 <div style={{ marginBottom: '24px' }}>
-                  <div style={{ fontSize: '1.1rem', fontWeight: 400, color: 'var(--text-1)', marginBottom: '4px' }}>{selectedUser.name}</div>
-                  <div style={{ fontSize: '0.8rem', color: 'var(--text-2)' }}>{selectedUser.birth_date || 'Kein Geburtsdatum'}</div>
+                  <div style={{ fontSize: '1.1rem', fontWeight: 400, color: 'var(--text-1)', marginBottom: '4px' }}>{selectedUser.name || '—'}</div>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-2)', marginBottom: '8px' }}>{selectedUser.birth_date || 'Kein Geburtsdatum'}</div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <span style={{ fontSize: '0.82rem', color: 'var(--text-1)', fontFamily: 'monospace' }}>
+                      {selectedUser.email || '—'}
+                    </span>
+                    <button
+                      onClick={() => changeEmail(selectedUser.id)}
+                      style={{ background: 'none', border: '1px solid rgba(var(--accent-rgb,184,151,90),0.3)', color: 'var(--accent)', cursor: 'pointer', fontSize: '0.73rem', padding: '2px 8px', borderRadius: '2px' }}
+                    >
+                      ändern
+                    </button>
+                  </div>
                 </div>
 
                 <div style={{ marginBottom: '28px' }}>
