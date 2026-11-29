@@ -22,6 +22,7 @@ import Checkout from './pages/Checkout.jsx'
 import ZusatzanalysenPage from './pages/ZusatzanalysenPage.jsx'
 import MayaKI from './pages/MayaKI.jsx'
 import ChatHistory from './pages/ChatHistory.jsx'
+import PasswortSetzen from './pages/PasswortSetzen.jsx'
 
 function ProtectedRoute({ children, requireMembership = false }) {
   const { user, profile, loading } = useAuth()
@@ -54,6 +55,7 @@ function AppRoutes() {
         <Route path="/registrieren" element={<Registrieren />} />
         <Route path="/impressum" element={<Impressum />} />
         <Route path="/datenschutz" element={<Datenschutz />} />
+        <Route path="/passwort-setzen" element={<PasswortSetzen />} />
         <Route path="/zusatzanalysen" element={<ZusatzanalysenPage />} />
 
         <Route path="/dashboard" element={<ProtectedRoute requireMembership><Dashboard /></ProtectedRoute>} />
