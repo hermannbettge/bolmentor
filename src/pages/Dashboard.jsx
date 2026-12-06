@@ -158,6 +158,33 @@ export default function Dashboard() {
         </Link>
       </div>
 
+      <div style={{ marginTop: '20px' }}>
+        <Link to="/kalender" style={{ textDecoration: 'none' }}>
+          <div style={{
+            backgroundColor: 'var(--color-bg-card)',
+            border: '1px solid rgba(139,110,62,0.2)',
+            borderRadius: '4px',
+            padding: '20px 24px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '16px',
+            transition: 'border-color 0.15s',
+            cursor: 'pointer',
+          }}
+          onMouseEnter={e => e.currentTarget.style.borderColor = 'rgba(184,151,90,0.5)'}
+          onMouseLeave={e => e.currentTarget.style.borderColor = 'rgba(139,110,62,0.2)'}
+          >
+            <span style={{ fontSize: '1.6rem' }}>◈</span>
+            <div>
+              <h3 style={{ color: 'var(--color-gold)', fontWeight: 400, fontSize: '1.1rem', margin: 0 }}>Kalender</h3>
+              <p style={{ color: 'var(--color-text-muted)', fontSize: '0.85rem', margin: 0, lineHeight: 1.6 }}>
+                Deine Ereignisse im Überblick.
+              </p>
+            </div>
+          </div>
+        </Link>
+      </div>
+
       {kinData && (
         <div style={{ marginTop: '48px', padding: '24px', backgroundColor: 'var(--color-bg-card)', borderRadius: '4px', border: '1px solid rgba(139,110,62,0.2)' }}>
           <div style={{ fontSize: '0.75rem', fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.12em', color: 'var(--color-gold-muted)', marginBottom: '16px' }}>
