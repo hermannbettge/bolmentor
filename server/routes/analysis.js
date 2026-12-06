@@ -663,6 +663,8 @@ router.post('/daily', requireAuth, async (req, res) => {
 
 router.get('/weekly', requireAuth, async (req, res) => {
   try {
+    const { data: profile } = await supabase.from('profiles').select('is_admin').eq('id', req.user.id).single()
+    if (!profile?.is_admin) return res.status(403).json({ error: 'Nur für Admins.' })
     const weekKey = req.query.week || getNextWeekKey()
     const { data } = await supabase
       .from('analyses')
