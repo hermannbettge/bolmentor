@@ -1,7 +1,6 @@
 import { NavLink } from 'react-router-dom'
-import { useAuth } from '../hooks/useAuth.jsx'
 
-const BASE_ITEMS = [
+const NAV_ITEMS = [
   { to: '/tagesenergie', icon: '🌅', label: 'Heute' },
   { to: '/kalender', icon: '◈', label: 'Kalender' },
   { to: '/maya-ki', icon: '☽', label: 'Maya KI' },
@@ -9,17 +8,8 @@ const BASE_ITEMS = [
   { to: '/profil', icon: '👤', label: 'Profil' },
 ]
 
-const ADMIN_ITEMS = [
-  { to: '/tagesenergie', icon: '🌅', label: 'Heute' },
-  { to: '/wochenenergie', icon: '◉', label: 'Woche' },
-  { to: '/kalender', icon: '◈', label: 'Kalender' },
-  { to: '/analysen', icon: '◎', label: 'Analysen' },
-  { to: '/profil', icon: '👤', label: 'Profil' },
-]
-
 export default function BottomNav() {
-  const { profile } = useAuth()
-  const items = profile?.is_admin ? ADMIN_ITEMS : BASE_ITEMS
+  const items = NAV_ITEMS
 
   return (
     <nav style={{
