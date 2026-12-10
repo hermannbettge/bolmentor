@@ -343,11 +343,8 @@
         throw new Error(e.error || `HTTP ${r.status}`)
       }
       const d = await r.json()
-      // Extract kin number and name from content if not provided directly
-      const kinMatch = d.content && d.content.match(/Kin\s+(\d{1,3})/i)
-      const nameMatch = d.content && d.content.match(/Kin\s+\d+\s*[–—-]\s*([^\n]+)/i)
-      document.getElementById('r-kin').textContent  = kinMatch  ? kinMatch[1]  : '—'
-      document.getElementById('r-name').textContent = nameMatch ? nameMatch[1].trim() : (d.kinName || '')
+      document.getElementById('r-kin').textContent  = d.kin      || '—'
+      document.getElementById('r-name').textContent = d.kinLabel || ''
       document.getElementById('r-date').textContent = d.dateLabel || ''
       document.getElementById('r-body').innerHTML   = renderContent(d.content || '')
       show('s-result')

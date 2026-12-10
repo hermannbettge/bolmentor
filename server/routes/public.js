@@ -140,31 +140,35 @@ router.get('/daily', async (req, res) => {
     const dateStr = civilDateISO(new Date(), 'Europe/Berlin')
     const [year, mo, day] = dateStr.split('-').map(Number)
     const dateLabel = `${day}. ${GERMAN_MONTHS[mo - 1]} ${year}`
+    const todayKin = calculateKinFromDate(dateStr)
+    const kinLabel = `${todayKin.tone} ${todayKin.seal}`
+
+    const meta = { date: dateStr, dateLabel, kin: todayKin.kin, kinLabel }
 
     // 1. In-memory cache
     const mem = memCache.get(dateStr)
     if (mem) {
-      return res.json({ date: dateStr, dateLabel, content: mem.content, cached: true })
+      return res.json({ ...meta, content: mem.content, cached: true })
     }
 
     // 2. Supabase persistent cache
     const persisted = await getFromSupabase(dateStr)
     if (persisted) {
       memCache.set(dateStr, { content: persisted })
-      return res.json({ date: dateStr, dateLabel, content: persisted, cached: true })
+      return res.json({ ...meta, content: persisted, cached: true })
     }
 
     // 3. Generate — serialize concurrent requests for the same date
     if (inFlight.has(dateStr)) {
       const content = await inFlight.get(dateStr)
-      return res.json({ date: dateStr, dateLabel, content, cached: false })
+      return res.json({ ...meta, content, cached: false })
     }
 
     const promise = generateAndCache(dateStr, dateLabel)
     inFlight.set(dateStr, promise)
     try {
       const content = await promise
-      return res.json({ date: dateStr, dateLabel, content, cached: false })
+      return res.json({ ...meta, content, cached: false })
     } finally {
       inFlight.delete(dateStr)
     }
