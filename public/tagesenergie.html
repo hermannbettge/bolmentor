@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Maya Tagesenergie</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Inter:ital,wght@0,400;0,500;1,400&display=swap">
+  <style>
+    /* palette: deep-indigo / gold, full light+dark support */
+    :root {
+      --bg:         #f7f6f2;
+      --card:       #ffffff;
+      --border:     #e2ddd5;
+      --fg:         #1c1917;
+      --fg-muted:   #78716c;
+      --accent:     #3b2f8a;
+      --accent-mid: #6d5ecb;
+      --accent-lt:  #ede9fb;
+      --gold:       #a07010;
+      --gold-lt:    #fdf5d6;
+      --q-color:    #2563eb;
+      --shadow:     0 2px 18px rgba(59,47,138,.10), 0 1px 4px rgba(0,0,0,.06);
+      --radius:     16px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg:         #0f0e18;
+        --card:       #1a1830;
+        --border:     #2d2a48;
+        --fg:         #f0eef9;
+        --fg-muted:   #9b97bc;
+        --accent:     #8878e8;
+        --accent-mid: #a99cef;
+        --accent-lt:  #1e1b3a;
+        --gold:       #e6b422;
+        --gold-lt:    #2a2208;
+        --q-color:    #93c5fd;
+        --shadow:     0 2px 20px rgba(0,0,0,.45);
+        color-scheme: dark;
+      }
+    }
+    :root[data-theme="dark"] {
+      --bg:         #0f0e18;
+      --card:       #1a1830;
+      --border:     #2d2a48;
+      --fg:         #f0eef9;
+      --fg-muted:   #9b97bc;
+      --accent:     #8878e8;
+      --accent-mid: #a99cef;
+      --accent-lt:  #1e1b3a;
+      --gold:       #e6b422;
+      --gold-lt:    #2a2208;
+      --q-color:    #93c5fd;
+      --shadow:     0 2px 20px rgba(0,0,0,.45);
+      color-scheme: dark;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 15px;
+      line-height: 1.65;
+      min-height: 100%;
+    }
+
+    body {
+      padding: env(safe-area-inset-top, 0px) max(16px, env(safe-area-inset-right, 0px)) 1.5rem max(16px, env(safe-area-inset-left, 0px));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 660px;
+    }
+
+    /* ── Header ── */
+    .w-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding-block: 1.5rem 1.25rem;
+    }
+    .w-glyph {
+      width: 44px; height: 44px;
+      background: var(--accent);
+      border-radius: 11px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .w-glyph svg { width: 24px; height: 24px; stroke: #fff; fill: none; stroke-width: 1.7; }
+    .w-title { font-family: 'Space Grotesk', sans-serif; font-size: 1rem; font-weight: 700; color: var(--fg); }
+    .w-sub   { font-size: .75rem; color: var(--fg-muted); letter-spacing: .04em; text-transform: uppercase; }
+
+    /* ── Card ── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    /* Start screen */
+    .s-start {
+      padding: 2.75rem 2rem;
+      text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 1.1rem;
+    }
+    .s-start .orb {
+      width: 64px; height: 64px;
+      background: var(--accent-lt);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.75rem; color: var(--accent);
+    }
+    .s-start h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.2rem; font-weight: 700;
+      text-wrap: balance; color: var(--fg);
+    }
+    .s-start p { font-size: .88rem; color: var(--fg-muted); max-width: 380px; }
+
+    /* Button */
+    .btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: var(--accent); color: #fff;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: .9rem; font-weight: 600; letter-spacing: .01em;
+      padding: .65em 1.5em;
+      border: none; border-radius: 100px;
+      cursor: pointer;
+      transition: opacity .15s, transform .1s;
+    }
+    .btn:hover { opacity: .88; }
+    .btn:active { transform: scale(.97); }
+    .btn:disabled { opacity: .5; cursor: default; }
+
+    /* Loading */
+    .s-load {
+      padding: 2.5rem;
+      display: flex; flex-direction: column; align-items: center; gap: 1rem;
+      color: var(--fg-muted); font-size: .88rem;
+    }
+    .spin {
+      width: 34px; height: 34px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: rot .85s linear infinite;
+    }
+    @media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
+    @keyframes rot { to { transform: rotate(360deg); } }
+
+    /* Result header bar */
+    .r-bar {
+      background: var(--accent);
+      padding: 1.25rem 1.5rem;
+      display: flex; align-items: center; gap: 1rem;
+    }
+    .kin-badge {
+      background: rgba(255,255,255,.15);
+      border: 1px solid rgba(255,255,255,.22);
+      border-radius: 9px;
+      padding: .45rem .85rem;
+      text-align: center; flex-shrink: 0;
+    }
+    .kin-badge .kn { font-family: 'Space Grotesk', sans-serif; font-size: 1.45rem; font-weight: 700; color: #fff; line-height: 1; }
+    .kin-badge .kw { font-size: .6rem; color: rgba(255,255,255,.7); text-transform: uppercase; letter-spacing: .07em; }
+    .kin-info { min-width: 0; }
+    .kin-info .kname { font-family: 'Space Grotesk', sans-serif; font-size: 1rem; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .kin-info .kdate { font-size: .78rem; color: rgba(255,255,255,.72); margin-top: 2px; }
+
+    /* Analysis body */
+    .r-body { padding: 1.5rem; }
+    .a-sec { margin-bottom: 1.5rem; }
+    .a-sec:last-child { margin-bottom: 0; }
+    .a-label {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: .68rem; font-weight: 700; letter-spacing: .11em;
+      text-transform: uppercase; color: var(--accent-mid); margin-bottom: .5rem;
+    }
+    .a-text { font-size: .9rem; line-height: 1.73; color: var(--fg); }
+    .a-text p { margin-bottom: .7em; }
+    .a-text p:last-child { margin-bottom: 0; }
+    .a-text .q { color: var(--q-color); }
+    .a-affirmation {
+      background: var(--gold-lt);
+      border-left: 3px solid var(--gold);
+      border-radius: 0 10px 10px 0;
+      padding: .9rem 1.1rem;
+      font-style: italic; font-size: .92rem;
+      color: var(--fg); line-height: 1.6;
+    }
+    .a-hr { border: none; border-top: 1px solid var(--border); margin: 1.25rem 0; }
+
+    /* Footer */
+    .r-foot {
+      padding: .8rem 1.5rem;
+      border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: .75rem;
+    }
+    .r-foot-brand { font-size: .75rem; color: var(--fg-muted); }
+    .r-foot-brand a { color: var(--accent-mid); text-decoration: none; font-weight: 500; }
+    .r-foot-brand a:hover { text-decoration: underline; }
+    .btn-refresh {
+      background: none; border: 1px solid var(--border);
+      color: var(--fg-muted);
+      font-family: 'Space Grotesk', sans-serif; font-size: .75rem; font-weight: 500;
+      padding: .35em .85em; border-radius: 100px; cursor: pointer;
+      display: flex; align-items: center; gap: 5px;
+      transition: color .15s, border-color .15s;
+    }
+    .btn-refresh:hover { color: var(--accent); border-color: var(--accent); }
+
+    /* Error */
+    .s-err {
+      padding: 2.5rem 2rem;
+      text-align: center; display: flex; flex-direction: column; align-items: center; gap: 1rem;
+    }
+    .s-err .e-icon { font-size: 1.75rem; }
+    .s-err p { font-size: .88rem; color: var(--fg-muted); max-width: 360px; }
+
+    @media (max-width: 480px) {
+      .r-bar { flex-direction: column; align-items: flex-start; }
+      .r-body { padding: 1.1rem; }
+      .r-foot { padding: .7rem 1.1rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="w-head">
+    <div class="w-glyph" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="3" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="21"/><line x1="3" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="21" y2="12"/></svg>
+    </div>
+    <div>
+      <div class="w-title">Maya Tagesenergie</div>
+      <div class="w-sub">Tzolkin · Kollektive Energie</div>
+    </div>
+  </div>
+
+  <div class="card" id="card">
+
+    <!-- Start -->
+    <div class="s-start" id="s-start">
+      <div class="orb" aria-hidden="true">◈</div>
+      <h2>Welche Energie begleitet uns heute?</h2>
+      <p>Entdecke die kollektive Schwingung des heutigen Maya-Tages nach dem Tzolkin-Kalender.</p>
+      <button class="btn" id="btn-load" onclick="load()">
+        Heutige Tagesenergie anzeigen
+      </button>
+    </div>
+
+    <!-- Loading -->
+    <div class="s-load" id="s-load" hidden>
+      <div class="spin" aria-label="Wird geladen"></div>
+      <span>Die Maya KI analysiert die heutige Energie&#8230;</span>
+    </div>
+
+    <!-- Result -->
+    <div id="s-result" hidden>
+      <div class="r-bar">
+        <div class="kin-badge">
+          <div class="kn" id="r-kin">—</div>
+          <div class="kw">Kin</div>
+        </div>
+        <div class="kin-info">
+          <div class="kname" id="r-name"></div>
+          <div class="kdate" id="r-date"></div>
+        </div>
+      </div>
+      <div class="r-body" id="r-body"></div>
+      <div class="r-foot">
+        <span class="r-foot-brand">Generiert von <a href="/" target="_blank" rel="noopener">MAYA App</a></span>
+        <button class="btn-refresh" onclick="reset()">
+          <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10.5 2A5 5 0 1 0 11 6"/><polyline points="8,.5 10.5,2 9,4.5"/></svg>
+          Zurücksetzen
+        </button>
+      </div>
+    </div>
+
+    <!-- Error -->
+    <div class="s-err" id="s-err" hidden>
+      <div class="e-icon" aria-hidden="true">◎</div>
+      <p id="err-msg">Die Tagesenergie konnte momentan nicht geladen werden.</p>
+      <button class="btn" onclick="load()">Erneut versuchen</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const IDS = ['s-start','s-load','s-result','s-err']
+  function show(id) { IDS.forEach(i => { document.getElementById(i).hidden = (i !== id) }) }
+  function reset() { show('s-start'); document.getElementById('btn-load').disabled = false }
+
+  function esc(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+            .replace(/"/g,'&quot;').replace(/'/g,'&#39;')
+  }
+
+  function renderContent(text) {
+    const sections = text.split(/\n(?=##\s)/g)
+    let html = ''
+    for (const sec of sections) {
+      const lines = sec.trim().split('\n')
+      const heading = lines[0].replace(/^##\s*/, '').trim()
+      const body = lines.slice(1).join('\n').trim()
+      if (!heading && !body) continue
+      const isAff = /AFFIRMATION/i.test(heading)
+      html += '<div class="a-sec">'
+      if (heading) html += `<div class="a-label">${esc(heading)}</div>`
+      if (isAff) {
+        html += `<div class="a-affirmation">${esc(body.replace(/^\*+|\*+$/g,'').trim())}</div>`
+      } else {
+        html += '<div class="a-text">'
+        for (const p of body.split(/\n{2,}/).filter(Boolean)) {
+          html += `<p>${esc(p.trim()).replace(/❓/g,'<span class="q">❓</span>')}</p>`
+        }
+        html += '</div>'
+      }
+      html += '</div>'
+      if (!isAff) html += '<hr class="a-hr">'
+    }
+    return html.replace(/<hr class="a-hr">$/, '')
+  }
+
+  async function load() {
+    document.getElementById('btn-load').disabled = true
+    show('s-load')
+    try {
+      const r = await fetch('/api/public/daily', { headers: { Accept: 'application/json' } })
+      if (!r.ok) {
+        const e = await r.json().catch(() => ({}))
+        throw new Error(e.error || `HTTP ${r.status}`)
+      }
+      const d = await r.json()
+      // Extract kin number and name from content if not provided directly
+      const kinMatch = d.content && d.content.match(/Kin\s+(\d{1,3})/i)
+      const nameMatch = d.content && d.content.match(/Kin\s+\d+\s*[–—-]\s*([^\n]+)/i)
+      document.getElementById('r-kin').textContent  = kinMatch  ? kinMatch[1]  : '—'
+      document.getElementById('r-name').textContent = nameMatch ? nameMatch[1].trim() : (d.kinName || '')
+      document.getElementById('r-date').textContent = d.dateLabel || ''
+      document.getElementById('r-body').innerHTML   = renderContent(d.content || '')
+      show('s-result')
+    } catch (e) {
+      document.getElementById('err-msg').textContent =
+        e.message || 'Die Tagesenergie konnte momentan nicht geladen werden.'
+      show('s-err')
+    }
+  }
+</script>
+</body>
+</html>
