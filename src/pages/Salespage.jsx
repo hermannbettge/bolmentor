@@ -234,6 +234,102 @@ function FaqItem({ question, answer }) {
   )
 }
 
+function DailyEnergyDemo({ m }) {
+  const [phase, setPhase] = useState('idle')
+  const [data, setData] = useState(null)
+  const [errMsg, setErrMsg] = useState('')
+
+  async function load() {
+    setPhase('loading')
+    try {
+      const r = await fetch('/api/public/daily', { headers: { Accept: 'application/json' } })
+      if (!r.ok) {
+        const e = await r.json().catch(() => ({}))
+        throw new Error(e.error || `Fehler ${r.status}`)
+      }
+      setData(await r.json())
+      setPhase('ready')
+    } catch (e) {
+      setErrMsg(e.message || 'Die Tagesenergie konnte nicht geladen werden.')
+      setPhase('error')
+    }
+  }
+
+  function parseSections(text) {
+    return text.split(/\n(?=##\s)/g).map(sec => {
+      const lines = sec.trim().split('\n')
+      return { heading: lines[0].replace(/^##\s*/, '').trim(), body: lines.slice(1).join('\n').trim() }
+    }).filter(s => s.heading || s.body)
+  }
+
+  const wrap = { maxWidth: '800px', margin: '0 auto', padding: m ? '48px 20px' : '80px 40px' }
+
+  return (
+    <section style={{ backgroundColor: CREAM, borderTop: '1px solid rgba(42,32,24,0.08)', borderBottom: '1px solid rgba(42,32,24,0.08)' }}>
+      <div style={wrap}>
+        <Tag>Live-Vorschau</Tag>
+        <H2>Welche Energie begleitet uns heute?</H2>
+        <div style={{ maxWidth: '560px', marginBottom: '32px' }}>
+          <P>Das ist die kollektive Tagesenergie nach dem Tzolkin-Kalender — täglich neu, für alle. Als Mitglied bekommst du deine persönliche Analyse auf Basis deines Geburtsdatums.</P>
+        </div>
+
+        {phase === 'idle' && (
+          <PillButton onClick={load} variant="copper">Heutige Tagesenergie anzeigen</PillButton>
+        )}
+
+        {phase === 'loading' && (
+          <p style={{ color: TEXT_LIGHT, fontSize: '0.88rem', fontStyle: 'italic' }}>Die Maya KI analysiert die heutige Energie&#8230;</p>
+        )}
+
+        {phase === 'error' && (
+          <div>
+            <p style={{ color: COPPER, fontSize: '0.88rem', marginBottom: '16px' }}>{errMsg}</p>
+            <PillButton onClick={load} variant="dark">Erneut versuchen</PillButton>
+          </div>
+        )}
+
+        {phase === 'ready' && data && (
+          <div style={{ marginTop: '8px' }}>
+            <div style={{ backgroundColor: DEEP, padding: m ? '20px' : '24px 28px', display: 'flex', alignItems: 'center', gap: '20px' }}>
+              <div style={{ textAlign: 'center', borderRight: '1px solid rgba(244,239,230,0.12)', paddingRight: '20px', flexShrink: 0 }}>
+                <div style={{ fontFamily: '"Playfair Display", serif', fontStyle: 'italic', fontSize: '2rem', color: CREAM, lineHeight: 1 }}>{data.kin}</div>
+                <div style={{ fontSize: '0.6rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: COPPER_LIGHT, marginTop: '4px' }}>Kin</div>
+              </div>
+              <div>
+                <div style={{ fontFamily: '"Playfair Display", serif', fontSize: '1.05rem', color: CREAM, lineHeight: 1.3 }}>{data.kinLabel}</div>
+                <div style={{ color: COPPER_LIGHT, fontSize: '0.78rem', marginTop: '6px' }}>{data.dateLabel}</div>
+              </div>
+            </div>
+
+            {parseSections(data.content).map((sec, i) => {
+              const isAff = /AFFIRMATION/i.test(sec.heading)
+              return (
+                <div key={i} style={{ padding: m ? '20px' : '24px 28px', borderTop: '1px solid rgba(42,32,24,0.08)', backgroundColor: i % 2 === 0 ? '#EDE7DB' : CREAM }}>
+                  <div style={{ fontSize: '0.63rem', fontWeight: 600, letterSpacing: '0.15em', textTransform: 'uppercase', color: COPPER, marginBottom: '12px' }}>{sec.heading}</div>
+                  {isAff ? (
+                    <p style={{ fontStyle: 'italic', color: TEXT_MID, fontSize: '0.92rem', lineHeight: 1.72, margin: 0, borderLeft: `2px solid ${COPPER}`, paddingLeft: '16px' }}>
+                      {sec.body.replace(/^\*+|\*+$/g, '').trim()}
+                    </p>
+                  ) : (
+                    sec.body.split(/\n{2,}/).filter(Boolean).map((para, j) => (
+                      <p key={j} style={{ color: TEXT_MID, fontSize: '0.9rem', lineHeight: 1.78, margin: '0 0 10px', fontWeight: 300 }}>{para.trim()}</p>
+                    ))
+                  )}
+                </div>
+              )
+            })}
+
+            <div style={{ padding: m ? '16px 20px' : '16px 28px', backgroundColor: SAND, borderTop: '1px solid rgba(42,32,24,0.08)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+              <span style={{ fontSize: '0.75rem', color: TEXT_LIGHT }}>Allgemeine Tagesenergie · Tzolkin-Kalender</span>
+              <PillButton to="/registrieren" variant="copper">Deine persönliche Analyse →</PillButton>
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+  )
+}
+
 export default function Salespage() {
   const jahresPreis = '270 €'
   const jahresMonat = '≈ 22,50 €/Monat'
@@ -311,6 +407,9 @@ export default function Salespage() {
           </BlockQuote>
         </div>
       </section>
+
+      {/* TAGESENERGIE DEMO */}
+      <DailyEnergyDemo m={m} />
 
       {/* TRANSFORMATION — Vorher / Nachher */}
       <section style={{ backgroundColor: SAND }}>
