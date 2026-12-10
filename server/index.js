@@ -11,6 +11,7 @@ import authRoutes from './routes/auth.js'
 import workshopSsoRoutes from './routes/workshopSso.js'
 import stripeRoutes from './routes/stripe.js'
 import stripeWebhookRoutes from './routes/stripeWebhook.js'
+import publicRoutes from './routes/public.js'
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 const app = express()
@@ -50,6 +51,7 @@ app.use('/api/auth', authRoutes)
 app.use('/api/auth', workshopSsoRoutes)
 app.use('/api/stripe', stripeRoutes)
 app.use('/api/stripe/webhook', stripeWebhookRoutes)
+app.use('/api/public', publicRoutes)
 
 // Health check for Railway
 app.get('/health', (req, res) => res.json({ status: 'ok' }))
