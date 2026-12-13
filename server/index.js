@@ -12,6 +12,8 @@ import workshopSsoRoutes from './routes/workshopSso.js'
 import stripeRoutes from './routes/stripe.js'
 import stripeWebhookRoutes from './routes/stripeWebhook.js'
 import publicRoutes from './routes/public.js'
+import cron from 'node-cron'
+import { ensureTodayCollectiveDaily } from './lib/collectiveDaily.js'
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 const app = express()
@@ -65,4 +67,8 @@ app.get('*', (req, res) => {
 
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`Server läuft auf Port ${PORT}`)
+  // Generate collective daily on startup (serves from cache if already exists)
+  ensureTodayCollectiveDaily()
+  // Regenerate every day at midnight Berlin time
+  cron.schedule('0 0 * * *', ensureTodayCollectiveDaily, { timezone: 'Europe/Berlin' })
 })

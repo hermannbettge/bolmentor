@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import Anthropic from '@anthropic-ai/sdk'
 import { supabase } from '../lib/supabase.js'
+import { getCollectiveDaily } from '../lib/collectiveDaily.js'
 
 const router = Router()
 
@@ -625,40 +626,36 @@ router.get('/calendar/:year/:month', requireAuth, async (req, res) => {
 
 router.get('/daily', requireAuth, async (req, res) => {
   try {
+    const profile = await getProfile(req.user.id)
+    checkMembership(profile)
     const dateStr = req.query.date || civilDateISO()
-    const { data } = await supabase
-      .from('analyses')
-      .select('content, created_at')
-      .eq('user_id', req.user.id)
-      .eq('type', `daily_${dateStr}`)
-      .order('created_at', { ascending: false })
-      .limit(1)
-      .single()
-    res.json({ content: data?.content || null })
-  } catch {
-    res.json({ content: null })
+    checkDateAccess(profile, dateStr)
+    const entry = await getCollectiveDaily(dateStr)
+    res.json({ content: entry?.content || null })
+  } catch (err) {
+    res.status(400).json({ error: err.message })
   }
 })
 
 router.post('/daily', requireAuth, async (req, res) => {
-  let profile, prompt, dateStr
   try {
-    profile = await getProfile(req.user.id)
+    const profile = await getProfile(req.user.id)
     checkMembership(profile)
-    dateStr = req.body.date || civilDateISO()
+    const dateStr = req.body.date || civilDateISO()
     checkDateAccess(profile, dateStr)
-    const dateObj = new Date(dateStr + 'T00:00:00')
-    const monthName = GERMAN_MONTHS[dateObj.getMonth()]
-    const dateLabel = `${dateObj.getDate()}. ${monthName} ${dateObj.getFullYear()}`
-    const kinData = calculateKinFromDate(profile.birth_date)
-    const dayKin = calculateKinFromDate(dateStr)
-    prompt = buildDailyPrompt(profile, kinData, dayKin, dateLabel)
+    const entry = await getCollectiveDaily(dateStr)
+    res.setHeader('Content-Type', 'text/event-stream')
+    res.setHeader('Cache-Control', 'no-cache')
+    res.setHeader('Connection', 'keep-alive')
+    res.setHeader('X-Accel-Buffering', 'no')
+    res.flushHeaders()
+    res.write(`data: ${JSON.stringify({ done: true, content: entry.content })}\n\n`)
+    res.end()
   } catch (err) {
-    return res.status(400).json({ error: err.message })
+    if (!res.headersSent) return res.status(400).json({ error: err.message })
+    res.write(`data: ${JSON.stringify({ error: err.message })}\n\n`)
+    res.end()
   }
-  await streamClaude(res, prompt, 8000, async (content) => {
-    await saveAnalysis(req.user.id, `daily_${dateStr}`, content, dateStr)
-  })
 })
 
 router.get('/weekly', requireAuth, async (req, res) => {
