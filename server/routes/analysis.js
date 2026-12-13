@@ -850,14 +850,24 @@ const DOMAIN_LABELS = {
 
 function buildDomainDailyPrompt(type, profile, kinData, todayKin, todayStr) {
   const domainLabel = DOMAIN_LABELS[type] || type
-  return `Du bist ein Maya Kalender Experte. Erstelle eine fokussierte Tagesenergie-Analyse speziell für den Bereich "${domainLabel}" auf Deutsch.
+  const name = profile.name
+
+  // For partnership: include partner data when available
+  let partnerLine = ''
+  if (type === 'partnership' && profile.partner_birth_date) {
+    const partnerKin = calculateKinFromDate(profile.partner_birth_date)
+    const partnerName = [profile.partner_first_name, profile.partner_last_name].filter(Boolean).join(' ') || 'Partner/in'
+    partnerLine = `\nPartner/in: ${partnerName}\nPartner-Kin: Kin ${partnerKin.kin} – ${partnerKin.tone} ${partnerKin.seal}\n`
+  }
+
+  return `Du bist ein Maya Kalender Experte mit tiefem Verständnis des Tzolkin-Systems. Erstelle eine tiefe, narrative Tagesenergie-Analyse für den Bereich "${domainLabel}" auf Deutsch.
 
 NUTZERDATEN:
-Name: ${profile.name}
+Name: ${name}
 Geburtsdatum: ${profile.birth_date}
 Geburts-Kin: Kin ${kinData.kin} – ${kinData.tone} ${kinData.seal}
 Lebensthema: ${kinData.lifeTheme}
-Galaktischer Ton: ${kinData.toneNumber} – ${kinData.tone} (Kraft: ${kinData.tonePower})
+Galaktischer Ton: ${kinData.toneNumber} – ${kinData.tone} (Kraft: ${kinData.tonePower})${partnerLine}
 
 HEUTIGE ENERGIE:
 Datum: ${todayStr}
@@ -867,28 +877,43 @@ Lebensthema des Tages: ${todayKin.lifeTheme}
 
 FOKUSBEREICH: ${domainLabel}
 
-Erstelle eine präzise, bereichsspezifische Tagesanalyse mit diesen Abschnitten:
+Die Analyse MUSS exakt diese 5 Abschnitte in GENAU DIESER REIHENFOLGE enthalten. Keine Umstellung, keine Auslassung:
 
-## ENERGIE DES TAGES FÜR ${domainLabel.toUpperCase()}
-Wie wirkt die heutige Kin-Energie konkret auf diesen Lebensbereich?
+ABSCHNITT 1:
+## HEUTIGE ENERGIE
+Beginne mit einer Frage oder einem Satz, der aufhorchen lässt. Dann mehrere Absätze in fließendem Erzähltext über die Energie des Tages aus der Perspektive des Bereichs "${domainLabel}". Was bedeuten Siegel und Ton zusammen für diesen Bereich? Welche Themen tauchen auf? Erkläre nachvollziehbar, wie die Symbolik mit "${domainLabel}" verbunden wird. Stelle 2–3 echte Reflexionsfragen — markiere jede mit ❓. Schreibe wie ein persönliches Gespräch: warm, direkt, klar. Dieser Abschnitt soll 300–400 Wörter umfassen.
 
+ABSCHNITT 2:
+## FOKUS DES TAGES
+Entwickle den wesentlichen Fokus für "${domainLabel}" heute ausführlich. 2–3 Absätze in Fließtext. Erläutere Möglichkeiten für Reflexion und alltagstaugliches Handeln. Leite die Inhalte nachvollziehbar aus der beschriebenen Symbolik ab. Konkret, nicht abstrakt.
+
+ABSCHNITT 3:
+## KÖRPER & ENERGIE
+Beschreibe passende Impulse zur Wahrnehmung von Anspannung, Ruhe, Aufmerksamkeit und eigenem Energieeinsatz im Zusammenhang mit "${domainLabel}". Eine Frage mit ❓. 1–2 kurze Absätze. Formuliere symbolische Anregungen als solche — keine Diagnosen, keine Heilversprechen.
+
+ABSCHNITT 4:
+## AFFIRMATION DES TAGES
+Eine kraftvolle, natürliche Ich-Affirmation passend zu "${domainLabel}" und der heutigen Energie. Kursiv formatiert. ${name} direkt ansprechen.
+
+ABSCHNITT 5 — IMMER ZULETZT:
 ## DEINE PERSÖNLICHE RESONANZ
-Wie verbindet sich deine Geburtsenergie mit der heutigen Energie in Bezug auf ${domainLabel}?
+Sprich ${name} anhand der tatsächlich vorhandenen Daten persönlich an. Verbinde das Geburts-Kin ${kinData.kin} (${kinData.tone} ${kinData.seal}), sein Siegel und seinen Ton mit der zuvor beschriebenen Tagesenergie. Beziehe diese Verbindung konkret auf "${domainLabel}". Arbeite die Resonanz in mehreren ausführlichen, zusammenhängenden Absätzen aus. Erläutere mögliche ergänzende Qualitäten, Spannungen und persönliche Reflexionsmöglichkeiten. Schließe die Analyse mit dieser persönlichen Einordnung ab.
 
-## KONKRETER FOKUS HEUTE
-3 spezifische, praktische Impulse für ${domainLabel} heute.
+STIL-REGELN (zwingend einhalten):
+- Fließender Erzähltext in Absätzen. Keine Bullet-Points.
+- Kurze Sätze dürfen für sich allein stehen.
+- Keine Gedankenstriche. Kein Doppelpunkt mitten im Fließtext.
+- ABSOLUT VERBOTEN: die Wörter "trägt", "tragen", "trägst", "getragen" in jeder Flexionsform.
+- VERBOTEN: "sondern", "Es ist wichtig", "Du solltest", "Es ist an der Zeit".
+- Fragen immer mit ❓ markieren.
+- Warmer, direkter Ton. ${name} direkt ansprechen.
 
-## TIMING & EMPFEHLUNG
-Wann und wie sollte ${profile.name} heute im Bereich ${domainLabel} aktiv werden oder Pause machen?
-
-## AFFIRMATION
-Eine kraftvolle Affirmation speziell für ${domainLabel}.
-
-Ton: Direkt, konkret, praxisnah. Kein Allgemeinplatz. Sprich ${profile.name} direkt an.
-Länge: 300–380 Wörter gesamt.`
+Gesamtlänge: 500–650 Wörter.`
 }
 
 const DAILY_DOMAIN_TYPES = ['business', 'health', 'family', 'selfexpression', 'finance', 'career', 'lifephases', 'partnership', 'relationship']
+
+const DOMAIN_DAILY_VERSION = 'v2'
 
 DAILY_DOMAIN_TYPES.forEach(type => {
   // GET: check if a domain daily exists for a given date (default: today)
@@ -899,7 +924,7 @@ DAILY_DOMAIN_TYPES.forEach(type => {
         .from('analyses')
         .select('content, created_at')
         .eq('user_id', req.user.id)
-        .eq('type', `${type}_daily_${dateStr}`)
+        .eq('type', `${type}_daily_${DOMAIN_DAILY_VERSION}_${dateStr}`)
         .order('created_at', { ascending: false })
         .limit(1)
         .single()
@@ -928,8 +953,8 @@ DAILY_DOMAIN_TYPES.forEach(type => {
       return res.status(400).json({ error: err.message })
     }
     const userId = req.user.id
-    await streamClaude(res, prompt, 4000, async (content) => {
-      await saveAnalysis(userId, `${type}_daily_${dateStr}`, content, dateStr)
+    await streamClaude(res, prompt, 6000, async (content) => {
+      await saveAnalysis(userId, `${type}_daily_${DOMAIN_DAILY_VERSION}_${dateStr}`, content, dateStr)
     })
   })
 })
@@ -1175,41 +1200,56 @@ router.get('/event/:eventId', requireAuth, async (req, res) => {
 // ── Event sub-analyses (daily / monthly / yearly) ──────────────────────────
 
 function buildEventDailyPrompt(profile, event, userKin, dayKin, eventKin, dateLabel) {
-  return `Du bist ein weltklasse Maya-Kalender-Experte. Analysiere den ${dateLabel} konkret und spezifisch für "${event.name}". Schreibe auf Deutsch.
-${SYSTEM_RULES}
-
-WICHTIG – PFLICHTREGELN FÜR DIESE ANALYSE:
-- Setze voraus, dass der Leser die allgemeine Bedeutung von ${dayKin.tone} ${dayKin.seal} und ${eventKin.tone} ${eventKin.seal} bereits kennt. Erkläre NICHT nochmals was diese Siegel "bedeuten".
-- Schreibe KEINE Kin-Definitionen ("Der Blaue Sturm steht für Transformation…"). Das ist bekannt.
-- Jeder Satz muss sich auf "${event.name}" beziehen, nicht auf abstrakte Energieprinzipien.
-- Nenne konkrete Bereiche, Handlungen, Entscheidungen oder Muster, die für "${event.name}" an diesem Tag relevant sind.
-- Wiederhole keine Aussagen in anderen Worten. Jeder Abschnitt muss neue Information liefern.
+  const catLabel = (() => {
+    const categoryLabels = { land: 'Land / Nation', job: 'Job / Karriere', beziehung: 'Beziehung / Partnerschaft', unternehmen: 'Unternehmen / Projekt', kauf: 'Kauf / Besitz', sonstiges: 'Ereignis' }
+    return categoryLabels[event.category] || 'Ereignis'
+  })()
+  return `Du bist ein Maya Kalender Experte mit tiefem Verständnis des Tzolkin-Systems. Erstelle eine tiefe, narrative Tagesenergie-Analyse für das Ereignis "${event.name}" (${catLabel}) auf Deutsch.
 
 EREIGNIS: "${event.name}"
-Kategorie: ${event.category || 'Ereignis'}
-Kin: Kin ${eventKin.kin} – ${eventKin.tone} ${eventKin.seal} | Ton ${eventKin.toneNumber} | Lebensthema: ${eventKin.lifeTheme}
+Kategorie: ${catLabel}
+Ereignis-Kin: Kin ${eventKin.kin} – ${eventKin.tone} ${eventKin.seal} | Ton ${eventKin.toneNumber} | Lebensthema: ${eventKin.lifeTheme}
 ${event.description ? `Kontext: ${event.description}` : ''}
 
-TAGES-KIN (${dateLabel}):
-Kin ${dayKin.kin} – ${dayKin.tone} ${dayKin.seal} | Ton ${dayKin.toneNumber} | Lebensthema: ${dayKin.lifeTheme}
-Verhältnis Tages-Kin zu Ereignis-Kin: Kin-Differenz ${Math.abs(dayKin.kin - eventKin.kin)} | Ton-Differenz ${Math.abs(dayKin.toneNumber - eventKin.toneNumber)}
+HEUTIGE ENERGIE:
+Datum: ${dateLabel}
+Tages-Kin: Kin ${dayKin.kin} – ${dayKin.tone} ${dayKin.seal} | Ton ${dayKin.toneNumber} | Lebensthema: ${dayKin.lifeTheme}
 
 BEOBACHTER: ${profile.name}
-Kin ${userKin.kin} – ${userKin.tone} ${userKin.seal} | Ton ${userKin.toneNumber}
+Kin ${userKin.kin} – ${userKin.tone} ${userKin.seal} | Ton ${userKin.toneNumber} | Lebensthema: ${userKin.lifeTheme}
 
-## ENERGIE DES TAGES FÜR "${event.name.toUpperCase()}"
-Was passiert konkret für "${event.name}" an diesem Tag? Welche spezifischen Bereiche, Dynamiken oder Themen werden durch die Kombination aus Tages-Kin und Ereignis-Kin besonders aktiviert? Sei präzise — kein allgemeines "Wandel und Transformation", sondern: welcher Wandel, in welchem Bereich, mit welcher Richtung?
+Die Analyse MUSS exakt diese 5 Abschnitte in GENAU DIESER REIHENFOLGE enthalten. Keine Umstellung, keine Auslassung:
 
-## WAS JETZT STIMMT – WAS JETZT NICHT STIMMT
-Was sollte "${event.name}" heute konkret tun, anstoßen oder kommunizieren? Was würde heute gegen den Strom laufen und Kraft kosten? Nenne spezifische Handlungsfelder, keine abstrakten Ratschläge.
+ABSCHNITT 1:
+## HEUTIGE ENERGIE
+Beginne mit einer Frage oder einem Satz, der aufhorchen lässt. Dann mehrere Absätze in fließendem Erzähltext über die Energie des Tages aus der Perspektive von "${event.name}". Was bedeuten Siegel und Ton zusammen für dieses Ereignis? Welche Themen und Dynamiken tauchen auf? Erkläre nachvollziehbar, wie die Tagesenergie mit dem Wesen von "${event.name}" verbunden wird. Stelle 2–3 echte Reflexionsfragen — markiere jede mit ❓. Dieser Abschnitt soll 300–400 Wörter umfassen.
 
-## BLICK VON ${profile.name.toUpperCase()}
-Was sieht ${profile.name} durch seine Kin-Energie an diesem Tag, das andere über "${event.name}" übersehen? Welche konkrete Frage oder Beobachtung ergibt sich aus seiner Perspektive?
+ABSCHNITT 2:
+## FOKUS DES TAGES
+Entwickle den wesentlichen Fokus für "${event.name}" heute ausführlich. 2–3 Absätze in Fließtext. Welche konkreten Bereiche, Handlungen oder Dynamiken werden durch die Kombination aus Tages-Kin und Ereignis-Kin besonders aktiviert? Leite die Inhalte nachvollziehbar aus der beschriebenen Symbolik ab.
 
-## AFFIRMATION
-Eine präzise Affirmation aus der Sicht von "${event.name}" für diesen Tag. Kein allgemeines "Licht und Wandel" — konkret und auf das Ereignis bezogen.
+ABSCHNITT 3:
+## KÖRPER & ENERGIE
+Dieser Abschnitt bezieht sich auf ${profile.name} als Beobachter des Ereignisses. Wie wirkt die Energie dieses Tages auf ${profile.name}s eigene Wahrnehmung, Aufmerksamkeit und Energieeinsatz im Kontext von "${event.name}"? Eine Frage mit ❓. 1–2 kurze Absätze. Formuliere symbolische Anregungen als solche.
 
-Länge: 300–360 Wörter. Kein einziger Satz darf bei einer weiteren Analyse desselben Tages identisch oder sinngleich sein.`
+ABSCHNITT 4:
+## AFFIRMATION DES TAGES
+Eine kraftvolle, natürliche Ich-Affirmation aus der Perspektive von ${profile.name} im Bezug auf "${event.name}" für diesen Tag. Kursiv formatiert.
+
+ABSCHNITT 5 — IMMER ZULETZT:
+## DEINE PERSÖNLICHE RESONANZ
+Wie verbindet sich ${profile.name}s Geburts-Kin ${userKin.kin} (${userKin.tone} ${userKin.seal}) mit der heutigen Tagesenergie im Kontext von "${event.name}"? Wie interagiert das Ereignis-Kin ${eventKin.kin} (${eventKin.tone} ${eventKin.seal}) mit dem Tages-Kin? Was bedeutet dieser Tag für ${profile.name}s Beziehung zu "${event.name}"? Arbeite die Resonanz in mehreren ausführlichen, zusammenhängenden Absätzen aus. Erläutere mögliche ergänzende Qualitäten, Spannungen und persönliche Reflexionsmöglichkeiten. Schließe die Analyse mit dieser persönlichen Einordnung ab.
+
+STIL-REGELN (zwingend einhalten):
+- Fließender Erzähltext in Absätzen. Keine Bullet-Points.
+- Kurze Sätze dürfen für sich allein stehen.
+- Keine Gedankenstriche. Kein Doppelpunkt mitten im Fließtext.
+- ABSOLUT VERBOTEN: die Wörter "trägt", "tragen", "trägst", "getragen" in jeder Flexionsform.
+- VERBOTEN: "sondern", "Es ist wichtig", "Du solltest", "Es ist an der Zeit".
+- Fragen immer mit ❓ markieren.
+- Warmer, direkter Ton. ${profile.name} direkt ansprechen.
+
+Gesamtlänge: 500–650 Wörter.`
 }
 
 function buildEventMonthlyPrompt(profile, event, userKin, eventKin, monthName, year) {
@@ -1323,6 +1363,8 @@ async function getEventForUser(eventId, userId) {
   return event
 }
 
+const EVENT_DAILY_VERSION = 'v2'
+
 // Event daily
 router.get('/event/:eventId/daily', requireAuth, async (req, res) => {
   try {
@@ -1330,7 +1372,7 @@ router.get('/event/:eventId/daily', requireAuth, async (req, res) => {
     const { data } = await supabase.from('analyses')
       .select('content, created_at')
       .eq('user_id', req.user.id)
-      .eq('type', `event_${req.params.eventId}_daily_${dateStr}`)
+      .eq('type', `event_${req.params.eventId}_daily_${EVENT_DAILY_VERSION}_${dateStr}`)
       .order('created_at', { ascending: false }).limit(1).single()
     res.json({ content: data?.content || null })
   } catch { res.json({ content: null }) }
@@ -1355,8 +1397,8 @@ router.post('/event/:eventId/daily', requireAuth, async (req, res) => {
   } catch (err) {
     return res.status(400).json({ error: err.message })
   }
-  await streamClaude(res, prompt, 4000, async (content) => {
-    await saveAnalysis(userId, `event_${eventId}_daily_${dateStr}`, content, dateStr)
+  await streamClaude(res, prompt, 6000, async (content) => {
+    await saveAnalysis(userId, `event_${eventId}_daily_${EVENT_DAILY_VERSION}_${dateStr}`, content, dateStr)
   })
 })
 
