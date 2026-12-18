@@ -1,37 +1,51 @@
 import { useState, useEffect } from 'react'
 import { useAuth } from '../hooks/useAuth.jsx'
-import { calculateKin, calculateTodayKin, getGermanDate } from '../lib/mayanCalendar.js'
+import { calculateKin, civilDateISO } from '../lib/mayanCalendar.js'
 import AnalysisDisplay from '../components/AnalysisDisplay.jsx'
 import PDFDownloadButton from '../components/PDFDownloadButton.jsx'
 import { supabase } from '../lib/supabase.js'
 import { readSSEStream } from '../lib/sseReader.js'
 
+function todayISO() {
+  return civilDateISO(new Date(), 'Europe/Berlin')
+}
+
 export default function Tagesenergie() {
   const { user, profile } = useAuth()
+  const isAdmin = profile?.is_admin === true
+
+  const [selectedDate, setSelectedDate] = useState(todayISO())
   const [analysis, setAnalysis] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [checkingExisting, setCheckingExisting] = useState(true)
 
-  const today = getGermanDate()
-  const todayKin = calculateTodayKin()
+  const displayKin = calculateKin(selectedDate)
   const birthKin = profile?.birth_date ? calculateKin(profile.birth_date) : null
 
-  useEffect(() => {
-    checkExistingAnalysis()
-  }, [user])
+  const dateLabel = new Date(selectedDate + 'T00:00:00').toLocaleDateString('de-DE', {
+    day: 'numeric', month: 'long', year: 'numeric',
+  })
 
-  async function checkExistingAnalysis() {
+  useEffect(() => {
+    checkExistingAnalysis(selectedDate)
+  }, [user, selectedDate])
+
+  async function checkExistingAnalysis(date) {
     if (!user) return
+    setCheckingExisting(true)
+    setAnalysis(null)
+    setError('')
     try {
       const { data: { session } } = await supabase.auth.getSession()
-      const res = await fetch('/api/analysis/daily', {
+      const res = await fetch(`/api/analysis/daily?date=${date}`, {
         headers: { Authorization: `Bearer ${session.access_token}` },
       })
       const data = await res.json()
+      if (data.error) throw new Error(data.error)
       if (data.content) setAnalysis(data.content)
-    } catch {
-      // No existing analysis
+    } catch (err) {
+      setError(err.message)
     } finally {
       setCheckingExisting(false)
     }
@@ -48,6 +62,7 @@ export default function Tagesenergie() {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${session.access_token}`,
         },
+        body: JSON.stringify({ date: selectedDate }),
       })
       await readSSEStream(res, {
         onChunk: (text) => setAnalysis(text),
@@ -58,6 +73,10 @@ export default function Tagesenergie() {
     } finally {
       setLoading(false)
     }
+  }
+
+  function handleDateChange(val) {
+    setSelectedDate(val)
   }
 
   if (checkingExisting) {
@@ -75,16 +94,44 @@ export default function Tagesenergie() {
           Tagesenergie
         </div>
         <h1 style={{ color: 'var(--color-gold)', fontWeight: 300, fontSize: '2rem', marginBottom: '8px' }}>
-          Deine Energie für heute
+          Energie für {selectedDate === todayISO() ? 'heute' : 'den gewählten Tag'}
         </h1>
         <p style={{ color: 'var(--color-text-muted)', fontSize: '0.9rem', margin: '0 0 8px' }}>
-          {today.formatted}
+          {dateLabel}
         </p>
       </div>
 
+      {/* Admin-only date picker */}
+      {isAdmin && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '28px', flexWrap: 'wrap' }}>
+          <input
+            type="date"
+            value={selectedDate}
+            onChange={e => handleDateChange(e.target.value)}
+            style={{
+              backgroundColor: 'var(--bg-card, rgba(255,255,255,0.05))',
+              border: '1px solid rgba(139,110,62,0.4)',
+              borderRadius: '6px',
+              padding: '9px 13px',
+              color: 'var(--color-text)',
+              fontSize: '0.88rem',
+              cursor: 'pointer',
+            }}
+          />
+          {selectedDate !== todayISO() && (
+            <button
+              onClick={() => handleDateChange(todayISO())}
+              style={{ background: 'none', border: 'none', color: 'var(--color-gold)', fontSize: '0.82rem', cursor: 'pointer', padding: 0 }}
+            >
+              Heute
+            </button>
+          )}
+        </div>
+      )}
+
       <div style={{ marginBottom: '32px' }}>
         <div style={{ color: 'var(--color-gold)', fontSize: '1.4rem', fontWeight: 300, marginBottom: '4px' }}>
-          Kin {todayKin.kin} – {todayKin.tone} {todayKin.seal}
+          Kin {displayKin.kin} – {displayKin.tone} {displayKin.seal}
         </div>
         {birthKin && (
           <div style={{ color: 'var(--color-text-muted)', fontSize: '0.85rem' }}>
@@ -116,7 +163,7 @@ export default function Tagesenergie() {
           }}
         >
           {loading ? (
-            <span className="pulse-gold">Deine Analyse wird erstellt...</span>
+            <span className="pulse-gold">Analyse wird erstellt...</span>
           ) : (
             'Tagesenergie jetzt erstellen'
           )}
@@ -130,7 +177,7 @@ export default function Tagesenergie() {
               content={analysis}
               analysisType="daily"
               userName={profile?.name || 'Analyse'}
-              date={today.formatted}
+              date={dateLabel}
             />
             <button
               onClick={() => { setAnalysis(null); createAnalysis() }}
