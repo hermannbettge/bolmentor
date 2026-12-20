@@ -4,7 +4,7 @@ import { supabase } from '../lib/supabase.js'
 import { useAuth } from '../hooks/useAuth.jsx'
 
 export default function PasswortAendern() {
-  const { user, profile, updateProfile } = useAuth()
+  const { user, profile, updateProfile, refreshProfile } = useAuth()
   const navigate = useNavigate()
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
@@ -17,9 +17,11 @@ export default function PasswortAendern() {
     if (password !== confirm) { setError('Die Passwörter stimmen nicht überein.'); return }
     setSaving(true); setError('')
     try {
+      // Clear flag BEFORE updateUser so onAuthStateChange reads the updated value
+      await supabase.from('profiles').update({ must_change_password: false }).eq('id', user.id)
       const { error: pwErr } = await supabase.auth.updateUser({ password })
       if (pwErr) throw pwErr
-      await supabase.from('profiles').update({ must_change_password: false }).eq('id', user.id)
+      await refreshProfile()
       navigate('/dashboard', { replace: true })
     } catch (err) {
       setError(err.message)

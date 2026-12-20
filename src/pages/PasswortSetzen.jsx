@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
+import { useAuth } from '../hooks/useAuth.jsx'
 
 export default function PasswortSetzen() {
   const navigate = useNavigate()
+  const { refreshProfile } = useAuth()
   const [phase, setPhase] = useState('waiting') // waiting | ready | success | error | expired
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
@@ -44,6 +46,11 @@ export default function PasswortSetzen() {
     setSaving(true)
     setServerError('')
     try {
+      // Clear must_change_password flag in case this user was admin-created
+      const { data: { user: currentUser } } = await supabase.auth.getUser()
+      if (currentUser) {
+        await supabase.from('profiles').update({ must_change_password: false }).eq('id', currentUser.id)
+      }
       const { error } = await supabase.auth.updateUser({ password })
       if (error) {
         if (error.message?.toLowerCase().includes('expired') || error.message?.toLowerCase().includes('invalid')) {
@@ -53,6 +60,7 @@ export default function PasswortSetzen() {
         }
         return
       }
+      await refreshProfile()
       setPhase('success')
       setTimeout(() => navigate('/dashboard', { replace: true }), 2000)
     } catch (err) {
