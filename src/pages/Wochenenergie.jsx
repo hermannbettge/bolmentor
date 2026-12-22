@@ -5,13 +5,20 @@ import AnalysisDisplay from '../components/AnalysisDisplay.jsx'
 import { supabase } from '../lib/supabase.js'
 import { readSSEStream } from '../lib/sseReader.js'
 
+function toLocalISO(d) {
+  const y = d.getFullYear()
+  const m = String(d.getMonth() + 1).padStart(2, '0')
+  const day = String(d.getDate()).padStart(2, '0')
+  return `${y}-${m}-${day}`
+}
+
 function getMondayOfNextWeek() {
   const today = new Date()
   const day = today.getDay()
   const daysUntilMonday = day === 0 ? 1 : 8 - day
   const monday = new Date(today)
   monday.setDate(today.getDate() + daysUntilMonday)
-  return monday.toISOString().slice(0, 10)
+  return toLocalISO(monday)
 }
 
 function getWeekLabel(mondayISO) {
@@ -28,7 +35,7 @@ function getMondayOfWeek(dateISO) {
   const day = d.getDay()
   const diff = day === 0 ? -6 : 1 - day
   d.setDate(d.getDate() + diff)
-  return d.toISOString().slice(0, 10)
+  return toLocalISO(d)
 }
 
 export default function Wochenenergie() {
