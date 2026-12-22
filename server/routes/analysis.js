@@ -682,8 +682,8 @@ router.post('/weekly', requireAuth, async (req, res) => {
   try {
     profile = await getProfile(req.user.id)
     if (!profile.is_admin) return res.status(403).json({ error: 'Nur für Admins.' })
-    weekKey = getNextWeekKey()
-    const days = getNextWeekDays()
+    weekKey = req.body.week || getNextWeekKey()
+    const days = getWeekDays(weekKey)
     const kinData = calculateKinFromDate(profile.birth_date)
     prompt = buildWeeklyPrompt(profile, kinData, days)
   } catch (err) {
@@ -703,12 +703,9 @@ function getNextWeekKey() {
   return nextMonday.toISOString().slice(0, 10)
 }
 
-function getNextWeekDays() {
-  const today = new Date()
-  const day = today.getDay()
-  const daysUntilMonday = day === 0 ? 1 : 8 - day
-  const monday = new Date(today)
-  monday.setDate(today.getDate() + daysUntilMonday)
+function getWeekDays(mondayISO) {
+  const monday = new Date(mondayISO + 'T00:00:00')
+  const WEEKDAY_NAMES = ['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag']
   const days = []
   for (let i = 0; i < 7; i++) {
     const d = new Date(monday)
@@ -716,7 +713,6 @@ function getNextWeekDays() {
     const iso = d.toISOString().slice(0, 10)
     const kin = calculateKinFromDate(iso)
     const monthName = GERMAN_MONTHS[d.getMonth()]
-    const WEEKDAY_NAMES = ['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag']
     days.push({
       iso,
       label: `${WEEKDAY_NAMES[d.getDay()]}, ${d.getDate()}. ${monthName}`,
